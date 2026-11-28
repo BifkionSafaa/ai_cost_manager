@@ -1,6 +1,8 @@
 ### Ai Cost Manager
 
-Pilotage des couts GPU par projet : marge, budget et facturation a l\'usage pour une equipe IA
+Pilotage des couts GPU par projet : marge, budget et facturation a l'usage pour une equipe IA
+
+Les noms de champs, le CSV, les statuts et l'API sont figés dans [docs/contrat-commun.md](docs/contrat-commun.md).
 
 ### Installation
 

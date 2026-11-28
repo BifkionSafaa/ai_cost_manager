@@ -279,3 +279,23 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+# Champs ajoutes au Project natif.
+# Exportes dans fixtures/ pour etre recrees chez la camarade.
+fixtures = [
+	{
+		"dt": "Custom Field",
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Project-custom_budget_gpu",
+					"Project-custom_budget_mensuel",
+					"Project-custom_cout_consomme_du_mois",
+					"Project-custom_statut_du_budget",
+				],
+			]
+		],
+	}
+]
+

@@ -1,45 +1,138 @@
 {
- "actions": [],
- "allow_bulk_edit": 1,
- "allow_rename": 1,
- "creation": "2026-11-25 20:29:33.531578",
- "doctype": "DocType",
- "engine": "InnoDB",
- "field_order": [
-  "section_break_dk07"
- ],
- "fields": [
-  {
-   "fieldname": "section_break_dk07",
-   "fieldtype": "Section Break"
-  }
- ],
- "grid_page_length": 50,
- "index_web_pages_for_search": 1,
- "link_display_mode": "Search",
- "links": [],
- "modified": "2026-11-25 20:29:33.531578",
- "modified_by": "Administrator",
- "module": "Ai Cost Manager",
- "name": "Releve de Consommation",
- "owner": "Administrator",
- "permissions": [
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "System Manager",
-   "share": 1,
-   "write": 1
-  }
- ],
- "row_format": "Dynamic",
- "rows_threshold_for_grid_search": 20,
- "sort_field": "creation",
- "sort_order": "DESC",
- "states": []
+  "actions": [],
+  "allow_bulk_edit": 1,
+  "allow_rename": 1,
+  "autoname": "format:REL-{####}",
+  "creation": "2026-11-25 20:29:33.531578",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "projet",
+    "ressource",
+    "date",
+    "heures",
+    "source",
+    "statut",
+    "section_montants",
+    "prix_applique",
+    "cout_reel",
+    "montant_facturable",
+    "marge",
+    "taux_marge"
+  ],
+  "fields": [
+    {
+      "fieldname": "projet",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Projet",
+      "options": "Project",
+      "reqd": 1
+    },
+    {
+      "fieldname": "ressource",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Ressource",
+      "options": "Ressource GPU",
+      "reqd": 1
+    },
+    {
+      "fieldname": "date",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "label": "Date",
+      "reqd": 1
+    },
+    {
+      "fieldname": "heures",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Heures",
+      "non_negative": 1,
+      "reqd": 1
+    },
+    {
+      "default": "Manuel",
+      "fieldname": "source",
+      "fieldtype": "Select",
+      "label": "Source",
+      "options": "Manuel\nCSV\nAPI",
+      "reqd": 1
+    },
+    {
+      "default": "Brouillon",
+      "fieldname": "statut",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Statut",
+      "options": "Brouillon\nValidé\nFacturé",
+      "reqd": 1
+    },
+    {
+      "fieldname": "section_montants",
+      "fieldtype": "Section Break",
+      "label": "Montants"
+    },
+    {
+      "fieldname": "prix_applique",
+      "fieldtype": "Currency",
+      "label": "Prix applique",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cout_reel",
+      "fieldtype": "Currency",
+      "label": "Cout reel",
+      "read_only": 1
+    },
+    {
+      "fieldname": "montant_facturable",
+      "fieldtype": "Currency",
+      "label": "Montant facturable",
+      "read_only": 1
+    },
+    {
+      "fieldname": "marge",
+      "fieldtype": "Currency",
+      "label": "Marge",
+      "read_only": 1
+    },
+    {
+      "fieldname": "taux_marge",
+      "fieldtype": "Percent",
+      "label": "Taux de marge",
+      "read_only": 1
+    }
+  ],
+  "grid_page_length": 50,
+  "index_web_pages_for_search": 1,
+  "link_display_mode": "Search",
+  "links": [],
+  "modified": "2026-11-30 21:48:00.000000",
+  "modified_by": "Administrator",
+  "module": "Ai Cost Manager",
+  "name": "Releve de Consommation",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "row_format": "Dynamic",
+  "rows_threshold_for_grid_search": 20,
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "states": [],
+  "title_field": "projet"
 }

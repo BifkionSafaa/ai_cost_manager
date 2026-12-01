@@ -1,0 +1,7 @@
+projet,titre,client,ressource,heures,cout_reel,montant_facturable,marge,taux_marge,budget,statut_attendu
+PROJ-0001,Client A - Chatbot,Client A,GPU T4,54.29,19.0,32.57,13.57,41.7,60,Dans le budget
+PROJ-0002,Client A - Vision,Client A,GPU A100,75.95,189.88,303.8,113.93,37.5,100,Depasse
+PROJ-0003,Client B - NLP,Client B,GPU T4,37.95,13.28,22.77,9.49,41.7,50,Dans le budget
+PROJ-0004,Client B - Traitement,Client B,CPU,81.94,4.1,8.19,4.1,50.0,20,Dans le budget
+PROJ-0005,Client C - Recsys,Client C,GPU A100,42.47,106.17,93.43,-12.74,-13.6,120,A surveiller
+PROJ-0006,Client C - Batch,Client C,CPU,31.39,1.57,3.14,1.57,50.0,20,Dans le budget

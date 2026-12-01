@@ -28,13 +28,13 @@ RESSOURCES = {
 }
 
 # Exceptions de prix par client : (client, ressource) -> prix_horaire.
-# Client C paie l'A100 2,20 EUR/h alors qu'elle lui coute 2,50 EUR/h : marge negative.
+# Client C paie l'A100 2,20 MAD/h alors qu'elle lui coute 2,50 MAD/h : marge negative.
 GRILLE = {
     ("Client C", "GPU A100"): 2.20,
 }
 
 # "nom" = nom du document Project cree dans ERPNext (PROJ-0001, ...). A remplacer par les vrais noms.
-# "budget" = custom_budget_mensuel, exprime en cout reel (EUR).
+# "budget" = custom_budget_mensuel, exprime en cout reel (MAD).
 PROJETS = [
     {"nom": "PROJ-0001", "titre": "Client A - Chatbot",    "client": "Client A", "ressource": "GPU T4",   "budget": 60,  "proba": 0.75, "h": (1.0, 5.0)},
     {"nom": "PROJ-0002", "titre": "Client A - Vision",     "client": "Client A", "ressource": "GPU A100", "budget": 100, "proba": 0.70, "h": (3.0, 6.0)},  # depasse son budget

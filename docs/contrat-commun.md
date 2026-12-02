@@ -1,6 +1,6 @@
 # Contrat commun
 
-Safaa Bifkioun et Rachida Amourak. Figé le 28 novembre 2026.
+Safaa Bifkioun et Rachida Amourak. Figé le 28 novembre 2026. Complété le 1er décembre 2026 (ajouts de Rachida, voir « Historique des modifications » en bas de page).
 
 Cette page est la référence des noms. Un nom qui figure ici ne change plus sans un accord des deux, puis une mise à jour de cette page dans le même commit que le code.
 
@@ -12,6 +12,9 @@ Les noms techniques sont en ASCII : lettres sans accent, chiffres et `_`. Les li
 |---|---|---|
 | Ressource GPU | GPU ou CPU, avec son coût horaire et son tarif de base | créé |
 | Releve de Consommation | Une ligne d'usage : projet, ressource, heures, coûts | créé, champs métier à ajouter |
+| Grille Tarifaire | Prix horaire par ressource, avec exception possible par client | créé (trois champs), tarif dégressif prévu en S4 |
+| Facturation Mensuelle | Regroupe les relevés validés d'un client sur une période | à créer en S3 |
+| Facturation Mensuelle Ligne | Table enfant de Facturation Mensuelle : un lien vers un relevé | à créer en S3 |
 | Project | Projet ERPNext déjà existant. On ne le recrée pas | champs budget ajoutés |
 | Customer | Client ERPNext déjà existant | natif |
 | Sales Invoice | Facture de vente ERPNext déjà existante | native, utilisée plus tard |
@@ -28,6 +31,8 @@ Le nom du document est le champ `nom` (exemple : `GPU T4`). C'est cette valeur q
 | cout_horaire | Currency | oui | coût interne par heure |
 | tarif_base | Currency | oui | prix de vente par heure, utilisé s'il n'existe pas de grille |
 
+Le cahier des charges écrit `tarif_base_horaire` : le nom retenu est `tarif_base`.
+
 ## Project
 
 Ce sont les vrais noms enregistrés. Frappe a ajouté le préfixe `custom_`. On ne les renomme pas.
@@ -43,6 +48,10 @@ Le lien vers le client est le champ natif `customer` de Project. On n'ajoute pas
 
 Les seuils d'alerte, plus tard, sont 80 % puis 100 % de `custom_budget_mensuel`.
 
+Quand le calcul du budget sera codé (EF-10), `custom_cout_consomme_du_mois` et `custom_statut_du_budget` passeront en lecture seule. Les valeurs du statut s'écrivent exactement comme ci-dessus dans le code Python, sinon Frappe refuse l'enregistrement.
+
+Si un champ est ajouté au Project, il faut aussi l'ajouter à la liste `fixtures` de `hooks.py`, sinon l'autre personne ne le reçoit pas.
+
 ## Releve de Consommation
 
 Série de nommage : `REL-.####`.
@@ -54,18 +63,35 @@ Série de nommage : `REL-.####`.
 | date | Date | CSV, API ou saisie | jour de la consommation, format `YYYY-MM-DD` |
 | heures | Float | CSV, API ou saisie | durée en heures, supérieure à 0 |
 | source | Select | selon l'origine | `Manuel`, `CSV`, `API` |
+| reference_source | Data, pas unique, pas obligatoire | CSV, API | identifiant de la ligne dans sa source, voir la règle ci-dessous. Vide en saisie manuelle |
 | prix_applique | Currency | calcul | grille client + ressource, sinon `tarif_base` |
 | cout_reel | Currency | calcul | `heures * cout_horaire` |
 | montant_facturable | Currency | calcul | `heures * prix_applique` |
 | marge | Currency | calcul | `montant_facturable - cout_reel` |
 | taux_marge | Percent | calcul | `marge / montant_facturable * 100`, ou 0 si le montant est 0 |
 | statut | Select | workflow | `Brouillon`, `Validé`, `Facturé` |
+| motif_rejet | Small Text | responsable IA | texte obligatoire quand le responsable rejette un relevé. Le relevé repasse alors à `Brouillon` |
 
 Valeur initiale de `statut` : `Brouillon`. Valeur initiale de `source` en saisie manuelle : `Manuel`.
 
 Dès que `statut` vaut `Validé` ou `Facturé`, `prix_applique` ne change plus, même si la grille ou le tarif de base change ensuite. `Facturé` ne revient pas à `Validé` ni à `Brouillon`.
 
 `cout_reel`, `montant_facturable`, `marge` et `taux_marge` sont stockés sur la ligne. Les rapports lisent ces champs. Ils ne refont pas le calcul.
+
+### Règle de `reference_source` (EF-04 et EF-17)
+
+Le champ n'est pas unique dans Frappe : la case Unique reste décochée. En saisie manuelle il est vide, et plusieurs relevés manuels sans code doivent rester possibles. Avec la case Unique cochée, Frappe refuserait le deuxième relevé vide.
+
+L'anti-doublon est donc dans le code, pas dans la base : l'import CSV et l'API vérifient seulement quand `reference_source` est remplie. Si une ligne arrive avec une `reference_source` qui existe déjà, elle est ignorée : aucun doublon n'est créé et l'erreur n'est pas bloquante. Rejouer le même fichier ou renvoyer le même relevé est donc sans risque.
+
+| Origine | Valeur de `reference_source` |
+|---|---|
+| CSV avec la colonne `reference_source` renseignée | la valeur du fichier |
+| CSV sans cette colonne | l'import la construit : `csv-<projet>-<ressource>-<date>-<heures>` |
+| API avec `reference_source` dans le JSON | la valeur envoyée |
+| API sans `reference_source` | aucune règle anti-doublon : le champ reste vide |
+| Script Prometheus | `prom-<projet>-<ressource>-<AAAAMMJJHH>`, calculée sur une fenêtre horaire terminée |
+| Saisie manuelle | vide |
 
 ## Statuts
 
@@ -76,6 +102,59 @@ Ordre unique :
 3. `Facturé`
 
 Le workflow de Rachida utilise le champ `statut` comme champ d'état. On n'ajoute pas un second champ `workflow_state`.
+
+Le rejet n'est pas un statut : c'est la transition `Validé` vers `Brouillon` avec un `motif_rejet`.
+
+## Grille Tarifaire
+
+Le nom du document est un numéro de série généré par Frappe. Le DocType existe avec trois champs.
+
+| Champ | Type | Obligatoire | Règle |
+|---|---|---|---|
+| client | Link vers Customer | non | vide = grille générale pour la ressource |
+| ressource | Link vers Ressource GPU | oui | valeur de `nom` de la ressource |
+| prix_horaire | Currency | oui | supérieur à 0 |
+
+Règles contrôlées dans `validate()` :
+
+- une seule ligne par couple client + ressource ;
+- un client vide compte comme une grille générale, donc une seule par ressource.
+
+S'il existe une grille pour le couple client du projet + ressource, `prix_applique` vient de `prix_horaire`. Sinon il vient de `tarif_base`. Décision du 1er décembre 2026 : une grille générale (sans client) n'est pas utilisée dans le calcul pour l'instant. La règle ne s'étend pas.
+
+### Noms réservés pour le tarif dégressif (EF-12, semaine 4)
+
+Ces champs n'existent pas encore. Leurs noms sont pris.
+
+| Champ | Type | Règle |
+|---|---|---|
+| seuil_heures | Float | nombre d'heures du mois à partir duquel la remise s'applique |
+| remise_pct | Percent | remise entre 0 et 100 |
+
+Règle de calcul retenue : la remise s'applique seulement aux heures au-delà du seuil. Elle sera figée et codée en semaine 4. Le calcul est écrit dans `prix_applique`.
+
+## Facturation Mensuelle
+
+DocType à créer en semaine 3. Série de nommage proposée : `FM-.####`.
+
+| Champ | Type | Règle |
+|---|---|---|
+| client | Link vers Customer | obligatoire |
+| periode_debut | Date | obligatoire |
+| periode_fin | Date | obligatoire, après `periode_debut` |
+| lignes | Table vers Facturation Mensuelle Ligne | relevés regroupés, tous au statut `Validé` |
+| total_heures | Float | calculé |
+| total_cout | Currency | somme des `cout_reel` |
+| total_facturable | Currency | somme des `montant_facturable` |
+| facture_vente | Link vers Sales Invoice | lecture seule, rempli à la génération de la facture |
+
+Table enfant **Facturation Mensuelle Ligne** :
+
+| Champ | Type | Règle |
+|---|---|---|
+| releve | Link vers Releve de Consommation | obligatoire |
+
+Quand la facture est générée, les relevés liés passent au statut `Facturé`.
 
 ## Colonnes du CSV
 
@@ -92,6 +171,13 @@ projet,ressource,date,heures
 PROJ-0001,GPU T4,2026-11-28,4.5
 ```
 
+Une cinquième colonne `reference_source` est possible. Elle est facultative : un fichier sans cette colonne reste valide.
+
+```text
+projet,ressource,date,heures,reference_source
+PROJ-0001,GPU T4,2026-11-28,4.5,csv-00001
+```
+
 Règles :
 
 - séparateur virgule, encodage UTF-8, première ligne = en-tête ;
@@ -100,7 +186,8 @@ Règles :
 - `heures` avec un point décimal, pas une virgule ;
 - pas de colonnes de coût dans le fichier : le calcul les remplit ;
 - `source` est absente du fichier et vaut `CSV` ;
-- `statut` est absent du fichier et vaut `Brouillon`.
+- `statut` est absent du fichier et vaut `Brouillon` ;
+- une ligne dont la `reference_source` existe déjà est ignorée (voir la règle du Releve de Consommation).
 
 ## API
 
@@ -115,11 +202,12 @@ Corps JSON :
   "projet": "PROJ-0001",
   "ressource": "GPU T4",
   "date": "2026-11-28",
-  "heures": 4.5
+  "heures": 4.5,
+  "reference_source": "prom-PROJ-0001-GPU T4-2026112810"
 }
 ```
 
-`source` n'est pas envoyé : la méthode le force à `API`. `statut` démarre à `Brouillon`.
+`reference_source` est facultatif. `source` n'est pas envoyé : la méthode le force à `API`. `statut` démarre à `Brouillon`.
 
 Réponse dans `message` :
 
@@ -137,6 +225,8 @@ Réponse dans `message` :
 
 Si `projet` ou `ressource` est inconnu, ou si `heures` est absent ou inférieur ou égal à 0, la méthode refuse la ligne et n'en crée pas.
 
+Si la `reference_source` existe déjà, la méthode ne crée rien. Elle renvoie le relevé existant avec en plus `"doublon": true`.
+
 ## Étiquette des métriques
 
 L'étiquette Prometheus et l'étiquette des conteneurs s'appellent `projet`.
@@ -147,14 +237,10 @@ Exemple : `projet="PROJ-0001"`.
 
 On n'utilise pas `project`, `projet_ia` ni le titre affiché du projet.
 
-## Noms réservés
+## Historique des modifications
 
-Ces champs n'existent pas encore. Leurs noms sont déjà pris :
-
-| Futur DocType | Champ | Type |
+| Date | Auteur | Modification |
 |---|---|---|
-| Grille Tarifaire | client | Link vers Customer |
-| Grille Tarifaire | ressource | Link vers Ressource GPU |
-| Grille Tarifaire | prix_horaire | Currency |
-
-S'il existe une grille pour le couple client du projet + ressource, `prix_applique` vient de `prix_horaire`. Sinon il vient de `tarif_base`.
+| 28 novembre 2026 | Safaa | Version figée |
+| 1er décembre 2026 | Rachida | Ajout de `reference_source` et `motif_rejet` au Releve de Consommation, de la colonne CSV et du champ API `reference_source` (facultatifs), des règles anti-doublon, de la section Grille Tarifaire (champs réels, unicité), des noms réservés `seuil_heures` et `remise_pct`, des DocTypes Facturation Mensuelle et Facturation Mensuelle Ligne. Rappels sur les fixtures et la lecture seule des champs calculés du Project |
+| 1er décembre 2026 | Rachida et Safaa | Contrat accepté. `reference_source` : pas unique, pas obligatoire, anti-doublon dans le code. Grille sans client : pas étendue pour l'instant. Remise : seulement au-delà du seuil, à figer en S4 |

@@ -279,8 +279,10 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
-# Champs ajoutes au Project natif.
-# Exportes dans fixtures/ pour etre recrees chez la camarade.
+# Custom Field = onglet Budget GPU sur Project.
+# Role = Responsable IA, Comptable, Administrateur.
+# Custom DocPerm = droits de ces 3 roles sur Project (natif).
+# Les droits sur Releve / Ressource GPU / rapports sont dans les JSON du DocType et des reports, pas ici.
 fixtures = [
 	{
 		"dt": "Custom Field",
@@ -296,6 +298,23 @@ fixtures = [
 				],
 			]
 		],
-	}
+	},
+	{
+		"dt": "Role",
+		"filters": [
+			[
+				"name",
+				"in",
+				["Responsable IA", "Comptable", "Administrateur"],
+			]
+		],
+	},
+	{
+		"dt": "Custom DocPerm",
+		"filters": [
+			["parent", "=", "Project"],
+			["role", "in", ["Responsable IA", "Comptable", "Administrateur"]],
+		],
+	},
 ]
 

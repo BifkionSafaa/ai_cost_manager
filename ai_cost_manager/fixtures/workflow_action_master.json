@@ -1,0 +1,23 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-12-03 02:00:27.426144",
+  "name": "Valider",
+  "workflow_action_name": "Valider"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-12-03 02:15:04.917963",
+  "name": "Rejeter",
+  "workflow_action_name": "Rejeter"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-12-03 02:02:18.233902",
+  "name": "Facturer",
+  "workflow_action_name": "Facturer"
+ }
+]

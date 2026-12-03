@@ -282,6 +282,7 @@ app_license = "mit"
 # Custom Field = onglet Budget GPU sur Project.
 # Role = Responsable IA, Comptable, Administrateur.
 # Custom DocPerm = droits de ces 3 roles sur Project (natif).
+# Workflow, Workflow State, Workflow Action Master = workflow du Releve de Consommation (EF-06).
 # Les droits sur Releve / Ressource GPU / rapports sont dans les JSON du DocType et des reports, pas ici.
 fixtures = [
 	{
@@ -316,5 +317,23 @@ fixtures = [
 			["role", "in", ["Responsable IA", "Comptable", "Administrateur"]],
 		],
 	},
+	{
+		"dt": "Workflow",
+		"filters": [["name", "in", ["Workflow Releve de Consommation"]]],
+	},
+	{
+		"dt": "Workflow State",
+		"filters": [["name", "in", ["Brouillon", "Validé", "Facturé"]]],
+	},
+	{
+		"dt": "Workflow Action Master",
+		"filters": [["name", "in", ["Valider", "Rejeter", "Facturer"]]],
+	},
 ]
 
+# Workflow du Releve de Consommation : un rejet (Validé vers Brouillon) exige un motif.
+doc_events = {
+	"Releve de Consommation": {
+		"validate": "ai_cost_manager.workflow_releve.verifier_rejet",
+	}
+}

@@ -1,0 +1,29 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": null,
+  "modified": "2026-12-03 01:58:17.565321",
+  "name": "Validé",
+  "style": "",
+  "workflow_state_name": "Validé"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": null,
+  "modified": "2026-12-03 01:58:37.340245",
+  "name": "Brouillon",
+  "style": "",
+  "workflow_state_name": "Brouillon"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": null,
+  "modified": "2026-12-03 01:59:08.088317",
+  "name": "Facturé",
+  "style": "",
+  "workflow_state_name": "Facturé"
+ }
+]

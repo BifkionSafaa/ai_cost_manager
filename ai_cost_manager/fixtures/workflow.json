@@ -1,0 +1,95 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Workflow",
+  "document_type": "Releve de Consommation",
+  "enable_action_confirmation": 0,
+  "is_active": 1,
+  "modified": "2026-12-03 02:15:10.327989",
+  "name": "Workflow Releve de Consommation",
+  "override_status": 0,
+  "send_email_alert": 0,
+  "states": [
+   {
+    "allow_edit": "Responsable IA",
+    "avoid_status_override": 0,
+    "doc_status": "0",
+    "evaluate_as_expression": 0,
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "send_email": 1,
+    "state": "Brouillon",
+    "update_field": null,
+    "update_value": null,
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Responsable IA",
+    "avoid_status_override": 0,
+    "doc_status": "0",
+    "evaluate_as_expression": 0,
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "send_email": 1,
+    "state": "Validé",
+    "update_field": null,
+    "update_value": null,
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Administrateur",
+    "avoid_status_override": 0,
+    "doc_status": "0",
+    "evaluate_as_expression": 0,
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "send_email": 1,
+    "state": "Facturé",
+    "update_field": null,
+    "update_value": null,
+    "workflow_builder_id": null
+   }
+  ],
+  "transitions": [
+   {
+    "action": "Valider",
+    "allow_self_approval": 1,
+    "allowed": "Responsable IA",
+    "condition": null,
+    "next_state": "Validé",
+    "send_email_to_creator": 0,
+    "state": "Brouillon",
+    "transition_tasks": null,
+    "workflow_builder_id": null
+   },
+   {
+    "action": "Rejeter",
+    "allow_self_approval": 1,
+    "allowed": "Responsable IA",
+    "condition": null,
+    "next_state": "Brouillon",
+    "send_email_to_creator": 0,
+    "state": "Validé",
+    "transition_tasks": null,
+    "workflow_builder_id": null
+   },
+   {
+    "action": "Facturer",
+    "allow_self_approval": 1,
+    "allowed": "Comptable",
+    "condition": null,
+    "next_state": "Facturé",
+    "send_email_to_creator": 0,
+    "state": "Validé",
+    "transition_tasks": null,
+    "workflow_builder_id": null
+   }
+  ],
+  "workflow_data": null,
+  "workflow_name": "Workflow Releve de Consommation",
+  "workflow_state_field": "statut"
+ }
+]

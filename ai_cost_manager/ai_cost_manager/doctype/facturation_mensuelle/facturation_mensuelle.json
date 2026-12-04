@@ -1,0 +1,138 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-04 00:52:57.947382",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_ezhh",
+  "client",
+  "periode_debut",
+  "periode_fin",
+  "lignes",
+  "total_heures",
+  "total_cout",
+  "total_facturable",
+  "facture_vente"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_ezhh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "client",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Client",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "periode_debut",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Periode debut",
+   "reqd": 1
+  },
+  {
+   "fieldname": "periode_fin",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Periode fin",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lignes",
+   "fieldtype": "Table",
+   "label": "Lignes",
+   "options": "Facturation Mensuelle Ligne"
+  },
+  {
+   "fieldname": "total_heures",
+   "fieldtype": "Float",
+   "label": "Total heures",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_cout",
+   "fieldtype": "Currency",
+   "label": "Total cout",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_facturable",
+   "fieldtype": "Currency",
+   "label": "Total facturable",
+   "read_only": 1
+  },
+  {
+   "fieldname": "facture_vente",
+   "fieldtype": "Link",
+   "label": "Facture vente",
+   "options": "Sales Invoice",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-04 01:32:01.722617",
+ "modified_by": "Administrator",
+ "module": "Ai Cost Manager",
+ "name": "Facturation Mensuelle",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Comptable",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Responsable IA",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Administrateur",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

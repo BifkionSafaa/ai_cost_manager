@@ -21,7 +21,7 @@ class RelevedeConsommation(Document):
 		if not ressource:
 			frappe.throw("La ressource est introuvable.")
 
-		self.cout_reel = heures * flt(ressource.cout_horaire)
+		self.cout_reel = flt(heures * flt(ressource.cout_horaire), 2)
 		self.prix_applique = self._prix_applique(ressource)
 
 		if flt(self.prix_applique) <= 0:
@@ -29,17 +29,17 @@ class RelevedeConsommation(Document):
 				"Aucun tarif pour cette ressource. Renseignez tarif_base ou une grille."
 			)
 
-		self.montant_facturable = heures * flt(self.prix_applique)
-		self.marge = flt(self.montant_facturable) - flt(self.cout_reel)
+		self.montant_facturable = flt(heures * flt(self.prix_applique), 2)
+		self.marge = flt(flt(self.montant_facturable) - flt(self.cout_reel), 2)
 		if flt(self.montant_facturable):
-			self.taux_marge = (flt(self.marge) / flt(self.montant_facturable)) * 100
+			self.taux_marge = flt((flt(self.marge) / flt(self.montant_facturable)) * 100, 2)
 		else:
 			self.taux_marge = 0
 
 	def _prix_applique(self, ressource):
 		# Une fois Validé ou Facturé, le prix de vente ne change plus.
 		if self.statut in ("Validé", "Facturé") and not self.is_new():
-			return flt(frappe.db.get_value(self.doctype, self.name, "prix_applique"))
+			return flt(frappe.db.get_value(self.doctype, self.name, "prix_applique"), 2)
 
 		client = frappe.db.get_value("Project", self.projet, "customer")
 		if client and frappe.db.exists("DocType", "Grille Tarifaire"):
@@ -49,6 +49,6 @@ class RelevedeConsommation(Document):
 				"prix_horaire",
 			)
 			if prix_grille is not None:
-				return flt(prix_grille)
+				return flt(prix_grille, 2)
 
-		return flt(ressource.tarif_base)
+		return flt(ressource.tarif_base, 2)

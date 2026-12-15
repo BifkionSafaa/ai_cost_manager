@@ -281,7 +281,7 @@ app_license = "mit"
 
 # Custom Field = onglet Budget GPU sur Project.
 # Role = Responsable IA, Comptable, Administrateur.
-# Custom DocPerm = droits de ces 3 roles sur Project (natif).
+# Custom DocPerm = droits de ces 3 roles sur Project, Customer, Sales Invoice, Item.
 # Workflow, Workflow State, Workflow Action Master = workflow du Releve de Consommation (EF-06).
 # Les droits sur Releve / Ressource GPU / rapports sont dans les JSON du DocType et des reports, pas ici.
 fixtures = [
@@ -313,7 +313,7 @@ fixtures = [
 	{
 		"dt": "Custom DocPerm",
 		"filters": [
-			["parent", "=", "Project"],
+			["parent", "in", ["Project", "Customer", "Sales Invoice", "Item"]],
 			["role", "in", ["Responsable IA", "Comptable", "Administrateur"]],
 		],
 	},

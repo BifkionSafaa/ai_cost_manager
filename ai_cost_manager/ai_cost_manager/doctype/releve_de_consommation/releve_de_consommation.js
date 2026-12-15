@@ -11,4 +11,10 @@ frappe.ui.form.on("Releve de Consommation", {
 			}
 		);
 	},
+	refresh(frm) {
+		const gele = ["Validé", "Facturé"].includes(frm.doc.statut);
+		["projet", "ressource", "date", "heures"].forEach((field) => {
+			frm.set_df_property(field, "read_only", gele);
+		});
+	},
 });

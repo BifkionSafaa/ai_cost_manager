@@ -335,5 +335,13 @@ fixtures = [
 doc_events = {
 	"Releve de Consommation": {
 		"validate": "ai_cost_manager.workflow_releve.verifier_rejet",
-	}
+		"on_update": [
+			"ai_cost_manager.budget_projet.apres_releve",
+			"ai_cost_manager.conso_anormale.verifier",
+		],
+		"on_trash": "ai_cost_manager.budget_projet.apres_suppression",
+	},
+	"Project": {
+		"on_update": "ai_cost_manager.budget_projet.apres_projet",
+	},
 }

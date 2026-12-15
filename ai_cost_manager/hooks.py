@@ -281,7 +281,7 @@ app_license = "mit"
 
 # Custom Field = onglet Budget GPU sur Project.
 # Role = Responsable IA, Comptable, Administrateur.
-# Custom DocPerm = droits de ces 3 roles sur Project (natif).
+# Custom DocPerm = droits de ces 3 roles sur Project, Customer, Sales Invoice, Item.
 # Workflow, Workflow State, Workflow Action Master = workflow du Releve de Consommation (EF-06).
 # Les droits sur Releve / Ressource GPU / rapports sont dans les JSON du DocType et des reports, pas ici.
 fixtures = [
@@ -313,7 +313,7 @@ fixtures = [
 	{
 		"dt": "Custom DocPerm",
 		"filters": [
-			["parent", "=", "Project"],
+			["parent", "in", ["Project", "Customer", "Sales Invoice", "Item"]],
 			["role", "in", ["Responsable IA", "Comptable", "Administrateur"]],
 		],
 	},
@@ -335,5 +335,13 @@ fixtures = [
 doc_events = {
 	"Releve de Consommation": {
 		"validate": "ai_cost_manager.workflow_releve.verifier_rejet",
-	}
+		"on_update": [
+			"ai_cost_manager.budget_projet.apres_releve",
+			"ai_cost_manager.conso_anormale.verifier",
+		],
+		"on_trash": "ai_cost_manager.budget_projet.apres_suppression",
+	},
+	"Project": {
+		"on_update": "ai_cost_manager.budget_projet.apres_projet",
+	},
 }

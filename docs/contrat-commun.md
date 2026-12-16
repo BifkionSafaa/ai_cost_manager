@@ -12,7 +12,7 @@ Les noms techniques sont en ASCII : lettres sans accent, chiffres et `_`. Les li
 |---|---|---|
 | Ressource GPU | GPU ou CPU, avec son coût horaire et son tarif de base | créé |
 | Releve de Consommation | Une ligne d'usage : projet, ressource, heures, coûts | créé, champs métier à ajouter |
-| Grille Tarifaire | Prix horaire par ressource, avec exception possible par client | créé (trois champs), tarif dégressif prévu en S4 |
+| Grille Tarifaire | Prix horaire par ressource, avec exception possible par client | créé, avec tarif dégressif (EF-12) |
 | Facturation Mensuelle | Regroupe les relevés validés d'un client sur une période | à créer en S3 |
 | Facturation Mensuelle Ligne | Table enfant de Facturation Mensuelle : un lien vers un relevé | à créer en S3 |
 | Project | Projet ERPNext déjà existant. On ne le recrée pas | champs budget ajoutés |
@@ -64,7 +64,7 @@ Série de nommage : `REL-.####`.
 | heures | Float | CSV, API ou saisie | durée en heures, supérieure à 0 |
 | source | Select | selon l'origine | `Manuel`, `CSV`, `API` |
 | reference_source | Data, pas unique, pas obligatoire | CSV, API | identifiant de la ligne dans sa source, voir la règle ci-dessous. Vide en saisie manuelle |
-| prix_applique | Currency | calcul | grille client + ressource, sinon `tarif_base` |
+| prix_applique | Currency | calcul | grille client + ressource (avec remise au-delà du seuil, voir « Tarif dégressif »), sinon `tarif_base` |
 | cout_reel | Currency | calcul | `heures * cout_horaire` |
 | montant_facturable | Currency | calcul | `heures * prix_applique` |
 | marge | Currency | calcul | `montant_facturable - cout_reel` |
@@ -107,31 +107,29 @@ Le rejet n'est pas un statut : c'est la transition `Validé` vers `Brouillon` av
 
 ## Grille Tarifaire
 
-Le nom du document est un numéro de série généré par Frappe. Le DocType existe avec trois champs.
+Le nom du document est un numéro de série généré par Frappe.
 
 | Champ | Type | Obligatoire | Règle |
 |---|---|---|---|
 | client | Link vers Customer | non | vide = grille générale pour la ressource |
 | ressource | Link vers Ressource GPU | oui | valeur de `nom` de la ressource |
 | prix_horaire | Currency | oui | supérieur à 0 |
+| seuil_heures | Float | non | heures du mois à partir desquelles la remise s'applique, voir « Tarif dégressif » |
+| remise_pct | Percent | non | remise de 0 à 100, voir « Tarif dégressif » |
 
 Règles contrôlées dans `validate()` :
 
 - une seule ligne par couple client + ressource ;
-- un client vide compte comme une grille générale, donc une seule par ressource.
+- un client vide compte comme une grille générale, donc une seule par ressource ;
+- `seuil_heures` n'est pas négatif, `remise_pct` est entre 0 et 100, et une remise demande un seuil supérieur à 0.
 
 S'il existe une grille pour le couple client du projet + ressource, `prix_applique` vient de `prix_horaire`. Sinon il vient de `tarif_base`. Décision du 1er décembre 2026 : une grille générale (sans client) n'est pas utilisée dans le calcul pour l'instant. La règle ne s'étend pas.
 
-### Noms réservés pour le tarif dégressif (EF-12, semaine 4)
+### Tarif dégressif (EF-12)
 
-Ces champs n'existent pas encore. Leurs noms sont pris.
+La Grille Tarifaire a deux champs en plus : `seuil_heures` (Float) et `remise_pct` (Percent, 0 à 100). La remise ne s'applique qu'aux heures au-delà du seuil. Le seuil se compte par mois, pour un même client et une même ressource. Sans ligne de grille (ou sans seuil), pas de remise.
 
-| Champ | Type | Règle |
-|---|---|---|
-| seuil_heures | Float | nombre d'heures du mois à partir duquel la remise s'applique |
-| remise_pct | Percent | remise entre 0 et 100 |
-
-Règle de calcul retenue : la remise s'applique seulement aux heures au-delà du seuil. Elle sera figée et codée en semaine 4. Le calcul est écrit dans `prix_applique`.
+`prix_applique` d'un relevé est le prix moyen des heures du relevé : heures jusqu'au seuil au prix de la grille, heures suivantes au prix remisé. `montant_facturable = heures * prix_applique` reste vrai.
 
 ## Facturation Mensuelle
 
@@ -247,3 +245,4 @@ On n'utilise pas `project`, `projet_ia` ni le titre affiché du projet.
 | 1er décembre 2026 | Rachida | Ajout de `reference_source` et `motif_rejet` au Releve de Consommation, de la colonne CSV et du champ API `reference_source` (facultatifs), des règles anti-doublon, de la section Grille Tarifaire (champs réels, unicité), des noms réservés `seuil_heures` et `remise_pct`, des DocTypes Facturation Mensuelle et Facturation Mensuelle Ligne. Rappels sur les fixtures et la lecture seule des champs calculés du Project |
 | 1er décembre 2026 | Rachida et Safaa | Contrat accepté. `reference_source` : pas unique, pas obligatoire, anti-doublon dans le code. Grille sans client : pas étendue pour l'instant. Remise : seulement au-delà du seuil, à figer en S4 |
 | 16 décembre 2026 | Rachida | Import CSV depuis le Desk : bouton « Importer un CSV » dans la liste des Releve de Consommation (EF-04) |
+| 16 décembre 2026 | Rachida | Tarif dégressif (EF-12) : champs `seuil_heures` et `remise_pct` dans la Grille Tarifaire, remise seulement sur les heures au-delà du seuil, seuil par mois, client et ressource. `prix_applique` devient le prix moyen du relevé |

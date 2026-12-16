@@ -189,6 +189,8 @@ Règles :
 - `statut` est absent du fichier et vaut `Brouillon` ;
 - une ligne dont la `reference_source` existe déjà est ignorée (voir la règle du Releve de Consommation).
 
+L'import se fait depuis la liste des Releve de Consommation, bouton « Importer un CSV » (méthode `ai_cost_manager.import_csv.importer_fichier`). Le script `importer_csv(chemin)` reste disponible pour les tests avec `bench execute`.
+
 ## API
 
 Méthode : `ai_cost_manager.api.receive_usage`
@@ -244,3 +246,4 @@ On n'utilise pas `project`, `projet_ia` ni le titre affiché du projet.
 | 28 novembre 2026 | Safaa | Version figée |
 | 1er décembre 2026 | Rachida | Ajout de `reference_source` et `motif_rejet` au Releve de Consommation, de la colonne CSV et du champ API `reference_source` (facultatifs), des règles anti-doublon, de la section Grille Tarifaire (champs réels, unicité), des noms réservés `seuil_heures` et `remise_pct`, des DocTypes Facturation Mensuelle et Facturation Mensuelle Ligne. Rappels sur les fixtures et la lecture seule des champs calculés du Project |
 | 1er décembre 2026 | Rachida et Safaa | Contrat accepté. `reference_source` : pas unique, pas obligatoire, anti-doublon dans le code. Grille sans client : pas étendue pour l'instant. Remise : seulement au-delà du seuil, à figer en S4 |
+| 16 décembre 2026 | Rachida | Import CSV depuis le Desk : bouton « Importer un CSV » dans la liste des Releve de Consommation (EF-04) |

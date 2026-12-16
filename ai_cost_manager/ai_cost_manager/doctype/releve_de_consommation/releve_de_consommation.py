@@ -4,6 +4,7 @@
 import frappe
 from frappe.model.document import Document
 from frappe.utils import flt
+from ai_cost_manager.tarif_degressif import prix_avec_remise
 
 
 class RelevedeConsommation(Document):
@@ -43,12 +44,13 @@ class RelevedeConsommation(Document):
 
 		client = frappe.db.get_value("Project", self.projet, "customer")
 		if client and frappe.db.exists("DocType", "Grille Tarifaire"):
-			prix_grille = frappe.db.get_value(
+			grille = frappe.db.get_value(
 				"Grille Tarifaire",
 				{"client": client, "ressource": self.ressource},
-				"prix_horaire",
+				["prix_horaire", "seuil_heures", "remise_pct"],
+				as_dict=True,
 			)
-			if prix_grille is not None:
-				return flt(prix_grille, 2)
+			if grille:
+				return prix_avec_remise(self, client, grille)
 
 		return flt(ressource.tarif_base, 2)

@@ -9,7 +9,9 @@
   "section_break_nxha",
   "client",
   "ressource",
-  "prix_horaire"
+  "prix_horaire",
+  "seuil_heures",
+  "remise_pct"
  ],
  "fields": [
   {
@@ -36,13 +38,25 @@
    "in_list_view": 1,
    "label": "Prix horaire",
    "reqd": 1
+  },
+  {
+   "description": "heures du mois \u00e0 partir desquelles la remise s'applique",
+   "fieldname": "seuil_heures",
+   "fieldtype": "Float",
+   "label": "Seuil heures"
+  },
+  {
+   "description": "remise sur les heures au-del\u00e0 du seuil (0 \u00e0 100)",
+   "fieldname": "remise_pct",
+   "fieldtype": "Percent",
+   "label": "Remise pct"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-01 20:34:34.135877",
+ "modified": "2026-12-16 03:04:32.070480",
  "modified_by": "Administrator",
  "module": "Ai Cost Manager",
  "name": "Grille Tarifaire",

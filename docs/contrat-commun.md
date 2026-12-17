@@ -246,3 +246,5 @@ On n'utilise pas `project`, `projet_ia` ni le titre affiché du projet.
 | 1er décembre 2026 | Rachida et Safaa | Contrat accepté. `reference_source` : pas unique, pas obligatoire, anti-doublon dans le code. Grille sans client : pas étendue pour l'instant. Remise : seulement au-delà du seuil, à figer en S4 |
 | 16 décembre 2026 | Rachida | Import CSV depuis le Desk : bouton « Importer un CSV » dans la liste des Releve de Consommation (EF-04) |
 | 16 décembre 2026 | Rachida | Tarif dégressif (EF-12) : champs `seuil_heures` et `remise_pct` dans la Grille Tarifaire, remise seulement sur les heures au-delà du seuil, seuil par mois, client et ressource. `prix_applique` devient le prix moyen du relevé |
+| 16 décembre 2026 | Rachida | Print Format « Facture detaillee GPU » sur Sales Invoice (EF-14) : regroupement des lignes par projet, sous-total par projet, totaux généraux |
+| 17 décembre 2026 | Rachida | Prometheus dans Docker Compose et script de collecte (EF-18) : métrique `gpu_heures` (gauge), ressource par défaut `CPU`, reference_source en mode 5 min |

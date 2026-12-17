@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: "exporter-gpu"
+    static_configs:
+      - targets: ["frappe:9100"]

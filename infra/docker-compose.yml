@@ -12,12 +12,13 @@ services:
     ports:
       - "9090:9090"
     networks:
-      - frappe_docker_devcontainer_default
+      - dev
     restart: unless-stopped
 
 volumes:
   prometheus-data:
 
 networks:
-  frappe_docker_devcontainer_default:
+  dev:
     external: true
+    name: ${DEV_NETWORK:-frappe_docker_devcontainer_default}

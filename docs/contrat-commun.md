@@ -237,6 +237,24 @@ Exemple : `projet="PROJ-0001"`.
 
 On n'utilise pas `project`, `projet_ia` ni le titre affiché du projet.
 
+### Métrique de l'exporter simulé (V3)
+
+- Nom : `gpu_heures`
+- Type : gauge (valeur instantanée, déjà en heures)
+- Étiquette : `projet` seulement (pas de `ressource`)
+- Ressource par défaut dans le script de collecte : `CPU`
+- `reference_source` en fenêtres de 5 minutes : `prom-<projet>-<ressource>-AAAAMMJJHHMM`
+  (en fenêtres horaires : `prom-<projet>-<ressource>-AAAAMMJJHH`)
+
+### Métrique cAdvisor (V4)
+
+- Nom : `container_cpu_usage_seconds_total`
+- Type : compteur (en secondes, à convertir en heures avec `increase()` puis `/ 3600`)
+- Étiquette de projet : `container_label_projet` (étiquette Docker `projet` sur le conteneur)
+- Ressource : `CPU`
+
+Le script de collecte doit supporter les deux types (gauge et compteur), par exemple avec une variable `TYPE_METRIQUE=jauge|compteur`.
+
 ## Historique des modifications
 
 | Date | Auteur | Modification |
@@ -248,3 +266,4 @@ On n'utilise pas `project`, `projet_ia` ni le titre affiché du projet.
 | 16 décembre 2026 | Rachida | Tarif dégressif (EF-12) : champs `seuil_heures` et `remise_pct` dans la Grille Tarifaire, remise seulement sur les heures au-delà du seuil, seuil par mois, client et ressource. `prix_applique` devient le prix moyen du relevé |
 | 16 décembre 2026 | Rachida | Print Format « Facture detaillee GPU » sur Sales Invoice (EF-14) : regroupement des lignes par projet, sous-total par projet, totaux généraux |
 | 17 décembre 2026 | Rachida | Prometheus dans Docker Compose et script de collecte (EF-18) : métrique `gpu_heures` (gauge), ressource par défaut `CPU`, reference_source en mode 5 min |
+| 17 décembre 2026 | Rachida | Prometheus : réseau Docker configurable via `DEV_NETWORK`, métrique `gpu_heures` (gauge, étiquette `projet`, ressource par défaut `CPU`), `reference_source` en mode 5 min |

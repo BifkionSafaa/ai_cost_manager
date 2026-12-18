@@ -135,4 +135,10 @@ class FacturationMensuelle(Document):
                 _("Ecart d'arrondi de {0} entre la facture et les releves.").format(ecart),
                 indicator="orange",
             )
+        frappe.msgprint(
+            _("Facture de vente créée : {0}").format(si.name),
+            title=_("Facture générée"),
+            indicator="green",
+            alert=True,
+        )
         return si.name

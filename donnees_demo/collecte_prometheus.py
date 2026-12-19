@@ -2,8 +2,10 @@
 """Collecte les consommations dans Prometheus et les envoie a l'API du module (EF-18).
 
 Pour chaque fenetre terminee (1 h par defaut), le script :
-  1. interroge Prometheus : sum by (projet) (gpu_heures)  [gauge, lecture directe]
-  2. convertit les heures directement (pas de division par 3600)
+  1. interroge Prometheus :
+     - jauge : sum by (projet) (gpu_heures) [lecture directe, deja en heures]
+     - compteur : sum by (projet) (increase(container_cpu_usage_seconds_total[5m])) [secondes -> heures]
+  2. convertit en heures (division par 3600 uniquement en mode compteur)
   3. appelle ai_cost_manager.api.receive_usage avec une reference_source
      deterministe (prom-<projet>-<ressource>-<fenetre>) : relance ou rejouer les memes
      fenetres ne cree donc aucun doublon (EF-17).
@@ -12,12 +14,19 @@ Variables d'environnement (valeurs par defaut entre parentheses) :
   PROM_URL (http://prometheus:9090)   ERP_URL (http://localhost:8000)
   ERP_SITE (development.localhost)    ERP_API_KEY / ERP_API_SECRET (obligatoires hors simulation)
   METRIQUE (gpu_heures)               RESSOURCE_PAR_DEFAUT (CPU)
+  TYPE_METRIQUE (jauge)               ETIQUETTE_PROJET (projet)
 
 Exemples :
   python3 collecte_prometheus.py --simulation            # affiche sans envoyer
   python3 collecte_prometheus.py                         # 3 dernieres heures terminees
   python3 collecte_prometheus.py --pas-minutes 5         # fenetres de 5 min (tests)
   python3 collecte_prometheus.py --boucle                # toutes les 5 minutes
+
+Mode V4 (cAdvisor) :
+  export METRIQUE=container_cpu_usage_seconds_total
+  export TYPE_METRIQUE=compteur
+  export ETIQUETTE_PROJET=container_label_projet
+  python3 collecte_prometheus.py --pas-minutes 5 --fenetres 2
 """
 import argparse
 import os
@@ -33,6 +42,8 @@ ERP_SITE = os.environ.get("ERP_SITE", "development.localhost")
 API_KEY = os.environ.get("ERP_API_KEY", "")
 API_SECRET = os.environ.get("ERP_API_SECRET", "")
 METRIQUE = os.environ.get("METRIQUE", "gpu_heures")
+TYPE_METRIQUE = os.environ.get("TYPE_METRIQUE", "jauge")  # "jauge" ou "compteur"
+ETIQUETTE_PROJET = os.environ.get("ETIQUETTE_PROJET", "projet")
 RESSOURCE_PAR_DEFAUT = os.environ.get("RESSOURCE_PAR_DEFAUT", "CPU")
 METHODE = "/api/method/ai_cost_manager.api.receive_usage"
 PAUSE_BOUCLE = 300  # secondes
@@ -56,8 +67,13 @@ def reference(projet, ressource, debut, pas_minutes):
 
 def interroger(fin, pas_minutes):
     """Consommation (en heures) par projet sur la fenetre qui se termine a `fin`."""
-    # gpu_heures est une GAUGE : on lit la valeur directement, sans increase()
-    requete = f"sum by (projet) ({METRIQUE})"
+    if TYPE_METRIQUE == "compteur":
+        # Compteur (ex. cAdvisor) : increase() puis division par 3600
+        requete = f"sum by ({ETIQUETTE_PROJET}) (increase({METRIQUE}[{pas_minutes}m]))"
+    else:
+        # Jauge (ex. gpu_heures) : lecture directe, deja en heures
+        requete = f"sum by ({ETIQUETTE_PROJET}) ({METRIQUE})"
+
     r = requests.get(
         f"{PROM_URL}/api/v1/query",
         params={"query": requete, "time": fin.timestamp()},
@@ -71,13 +87,16 @@ def interroger(fin, pas_minutes):
     lignes = []
     for serie in donnees["data"]["result"]:
         etiquettes = serie["metric"]
-        projet = etiquettes.get("projet")
+        projet = etiquettes.get(ETIQUETTE_PROJET)
         ressource = etiquettes.get("ressource") or RESSOURCE_PAR_DEFAUT
         if not projet or not ressource:
             print(f"  ignore (etiquette projet ou ressource absente) : {etiquettes}")
             continue
-        # gpu_heures est deja en heures (gauge), pas en secondes
-        heures = round(float(serie["value"][1]), 4)
+        valeur = float(serie["value"][1])
+        if TYPE_METRIQUE == "compteur":
+            heures = round(valeur / 3600, 4)  # secondes -> heures
+        else:
+            heures = round(valeur, 4)  # deja en heures
         if heures <= 0:
             continue
         lignes.append({"projet": projet, "ressource": ressource, "heures": heures})

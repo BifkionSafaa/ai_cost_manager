@@ -255,6 +255,7 @@ On n'utilise pas `project`, `projet_ia` ni le titre affiché du projet.
 
 Le script de collecte doit supporter les deux types (gauge et compteur), par exemple avec une variable `TYPE_METRIQUE=jauge|compteur`.
 
+
 ## Historique des modifications
 
 | Date | Auteur | Modification |
@@ -267,3 +268,4 @@ Le script de collecte doit supporter les deux types (gauge et compteur), par exe
 | 16 décembre 2026 | Rachida | Print Format « Facture detaillee GPU » sur Sales Invoice (EF-14) : regroupement des lignes par projet, sous-total par projet, totaux généraux |
 | 17 décembre 2026 | Rachida | Prometheus dans Docker Compose et script de collecte (EF-18) : métrique `gpu_heures` (gauge), ressource par défaut `CPU`, reference_source en mode 5 min |
 | 17 décembre 2026 | Rachida | Prometheus : réseau Docker configurable via `DEV_NETWORK`, métrique `gpu_heures` (gauge, étiquette `projet`, ressource par défaut `CPU`), `reference_source` en mode 5 min |
+| 19 décembre 2026 | Rachida | V4 : cAdvisor + conteneurs étiquetés (`--label projet=PROJ-XXXX`), mode compteur dans le script de collecte (`TYPE_METRIQUE=compteur`, `ETIQUETTE_PROJET=container_label_projet`, `increase()` + `/3600`), entraînement scikit-learn (`entrainement_demo.py`) |

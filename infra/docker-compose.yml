@@ -1,6 +1,8 @@
-# Prometheus pour la phase 3 (V3).
-# Il se branche sur le reseau du conteneur de developpement Frappe (frappe_docker_devcontainer_default),
-# ce qui lui permet de joindre l'exporter de Safaa par le nom du service : frappe.
+# Prometheus et cAdvisor pour la phase 3 (V3) et la phase 4 (V4).
+# Ils se branchent sur le reseau du conteneur de developpement Frappe
+# (frappe_docker_devcontainer_default par defaut), ce qui permet a Prometheus
+# de joindre l'exporter de Safaa par le nom du service : frappe (port 9100),
+# et cAdvisor par le nom du service : cadvisor (port 8080).
 # Le conteneur de developpement doit etre demarre avant : docker compose up -d
 services:
   prometheus:
@@ -11,6 +13,24 @@ services:
       - prometheus-data:/prometheus
     ports:
       - "9090:9090"
+    networks:
+      - dev
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    ports:
+      - "8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    privileged: true
+    devices:
+      - /dev/kmsg
     networks:
       - dev
     restart: unless-stopped

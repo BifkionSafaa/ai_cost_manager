@@ -169,24 +169,15 @@ app_license = "mit"
 
 # Scheduled Tasks
 # ---------------
+# EF-20 : toutes les 5 minutes, Prometheus (métrique cAdvisor) → Releve.
 
-# scheduler_events = {
-# 	"all": [
-# 		"ai_cost_manager.tasks.all"
-# 	],
-# 	"daily": [
-# 		"ai_cost_manager.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"ai_cost_manager.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"ai_cost_manager.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"ai_cost_manager.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"cron": {
+		"*/5 * * * *": [
+			"ai_cost_manager.releve_depuis_prometheus.collecter_planifie"
+		]
+	}
+}
 
 # Testing
 # -------

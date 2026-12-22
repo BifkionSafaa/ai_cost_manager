@@ -2,6 +2,31 @@ frappe.listview_settings["Releve de Consommation"] = {
     onload(listview) {
         if (!frappe.model.can_create("Releve de Consommation")) return;
 
+        listview.page.add_inner_button(__("Collecter depuis Prometheus"), () => {
+            frappe.call({
+                method: "ai_cost_manager.releve_depuis_prometheus.collecter_depuis_desk",
+                freeze: true,
+                freeze_message: __("Collecte Prometheus..."),
+                callback(r) {
+                    const resume = r.message || {};
+                    const erreurs = (resume.erreurs || []).slice(0, 20);
+                    let html =
+                        `<p><b>${resume.crees || 0}</b> créés, <b>${resume.mis_a_jour || 0}</b> mis à jour, ` +
+                        `<b>${resume.doublons || 0}</b> déjà présents, ` +
+                        `<b>${resume.ignores || 0}</b> ignorés (projet inconnu).</p>`;
+                    if (erreurs.length) {
+                        html += "<ul>" + erreurs.map((e) => `<li>${frappe.utils.escape_html(e)}</li>`).join("") + "</ul>";
+                    }
+                    frappe.msgprint({
+                        title: __("Collecte Prometheus"),
+                        message: html,
+                        indicator: (resume.crees || 0) ? "green" : erreurs.length ? "orange" : "blue",
+                    });
+                    listview.refresh();
+                },
+            });
+        });
+
         listview.page.add_inner_button(__("Importer un CSV"), () => {
             const dialogue = new frappe.ui.Dialog({
                 title: __("Importer des consommations (CSV)"),
